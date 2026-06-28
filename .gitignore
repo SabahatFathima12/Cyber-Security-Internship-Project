@@ -1,0 +1,17 @@
+venv/
+__pycache__/
+*.pyc
+
+instance/
+
+.env
+
+reports/
+
+logs/
+
+*.db
+
+.vscode/
+
+.idea/

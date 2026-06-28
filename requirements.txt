@@ -1,0 +1,11 @@
+Flask
+Flask-SQLAlchemy
+Flask-Login
+Flask-WTF
+requests
+beautifulsoup4
+validators
+reportlab
+python-dotenv
+lxml
+Werkzeug
