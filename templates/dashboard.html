@@ -2,149 +2,396 @@
 
 {% block content %}
 
-<h2 class="mb-4">
+<div class="container-fluid mt-4">
 
-Dashboard
+    <!-- Welcome -->
+    <div class="mb-4">
+        <h2>🛡 Smart Web Vulnerability Scanner</h2>
+        <p class="text-muted">
+            Welcome,
+            <strong>{{ current_user.username }}</strong>
+        </p>
+    </div>
 
-</h2>
+    <!-- Statistics Cards -->
+    <div class="row">
 
-<div class="row">
+        <div class="col-md-3 mb-3">
+            <div class="card shadow border-primary">
+                <div class="card-body text-center">
+                    <h5>Total Scans</h5>
+                    <h2>{{ total_scans }}</h2>
+                </div>
+            </div>
+        </div>
 
-<div class="col-md-3">
+        <div class="col-md-3 mb-3">
+            <div class="card shadow border-dark">
+                <div class="card-body text-center">
+                    <h5>Total Vulnerabilities</h5>
+                    <h2>{{ total_vulnerabilities }}</h2>
+                </div>
+            </div>
+        </div>
 
-<div class="card dashboard-card">
+        <div class="col-md-2 mb-3">
+            <div class="card shadow border-danger">
+                <div class="card-body text-center">
+                    <h5>Critical</h5>
+                    <h2>{{ critical }}</h2>
+                </div>
+            </div>
+        </div>
 
-<div class="card-body">
+        <div class="col-md-2 mb-3">
+            <div class="card shadow border-warning">
+                <div class="card-body text-center">
+                    <h5>High</h5>
+                    <h2>{{ high }}</h2>
+                </div>
+            </div>
+        </div>
 
-<h5>Total Scans</h5>
+        <div class="col-md-2 mb-3">
+            <div class="card shadow border-info">
+                <div class="card-body text-center">
+                    <h5>Medium</h5>
+                    <h2>{{ medium }}</h2>
+                </div>
+            </div>
+        </div>
 
-<h1>{{ total_scans }}</h1>
+        <div class="col-md-2 mb-3">
+            <div class="card shadow border-success">
+                <div class="card-body text-center">
+                    <h5>Low</h5>
+                    <h2>{{ low }}</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Latest Scan -->
+    <div class="card shadow mt-4 mb-4">
+
+        <div class="card-header bg-primary text-white">
+
+            Latest Scan
+
+        </div>
+
+        <div class="card-body">
+
+            {% if latest_scan %}
+
+            <p>
+
+                <strong>Target URL :</strong>
+
+                {{ latest_scan.target_url }}
+
+            </p>
+
+            <p>
+
+                <strong>Status :</strong>
+
+                {{ latest_scan.status }}
+
+            </p>
+
+            <p>
+
+                <strong>Date :</strong>
+
+                {{ latest_scan.scan_date.strftime('%d-%m-%Y %H:%M') }}
+
+            </p>
+
+            {% else %}
+
+            <p>No scans available.</p>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+<!-- Charts -->
+
+<div class="row mb-4">
+
+    <!-- Pie Chart -->
+
+    <div class="col-md-6">
+
+        <div class="card shadow">
+
+            <div class="card-header bg-primary text-white">
+
+                Vulnerability Severity Distribution
+
+            </div>
+
+            <div class="card-body">
+
+                <canvas id="severityPieChart"></canvas>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Bar Chart -->
+
+    <div class="col-md-6">
+
+        <div class="card shadow">
+
+            <div class="card-header bg-success text-white">
+
+                Severity Statistics
+
+            </div>
+
+            <div class="card-body">
+
+                <canvas id="severityBarChart"></canvas>
+
+            </div>
+
+        </div>
+
+    </div>
 
 </div>
+    <!-- Recent Scans -->
+    <div class="card shadow">
+
+        <div class="card-header bg-dark text-white">
+
+            Recent Scans
+
+        </div>
+
+        <div class="card-body">
+
+            <table class="table table-hover table-bordered">
+
+                <thead class="table-dark">
+
+                    <tr>
+
+                        <th>Target URL</th>
+
+                        <th>Status</th>
+
+                        <th>Date</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% if scans %}
+
+                        {% for scan in scans %}
+
+                        <tr>
+
+                            <td>{{ scan.target_url }}</td>
+
+                            <td>
+
+                                {% if scan.status=="Completed" %}
+
+                                    <span class="badge bg-success">
+
+                                        {{ scan.status }}
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-warning text-dark">
+
+                                        {{ scan.status }}
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {{ scan.scan_date.strftime('%d-%m-%Y %H:%M') }}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <tr>
+
+                            <td colspan="3" class="text-center">
+
+                                No scans available.
+
+                            </td>
+
+                        </tr>
+
+                    {% endif %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
 
 </div>
+<script>
 
-</div>
+const critical = {{ critical }};
+const high = {{ high }};
+const medium = {{ medium }};
+const low = {{ low }};
 
-<div class="col-md-3">
+// ----------------------------
+// Pie Chart
+// ----------------------------
 
-<div class="card dashboard-card">
+new Chart(document.getElementById('severityPieChart'), {
 
-<div class="card-body">
+    type: 'pie',
 
-<h5>High Risk</h5>
+    data: {
 
-<h1>{{ high }}</h1>
+        labels: [
 
-</div>
+            'Critical',
 
-</div>
+            'High',
 
-</div>
+            'Medium',
 
-<div class="col-md-3">
+            'Low'
 
-<div class="card dashboard-card">
+        ],
 
-<div class="card-body">
+        datasets: [{
 
-<h5>Medium Risk</h5>
+            data: [
 
-<h1>{{ medium }}</h1>
+                critical,
 
-</div>
+                high,
 
-</div>
+                medium,
 
-</div>
+                low
 
-<div class="col-md-3">
+            ],
 
-<div class="card dashboard-card">
+            backgroundColor: [
 
-<div class="card-body">
+                '#dc3545',
 
-<h5>Low Risk</h5>
+                '#fd7e14',
 
-<h1>{{ low }}</h1>
+                '#0dcaf0',
 
-</div>
+                '#198754'
 
-</div>
+            ]
 
-</div>
+        }]
 
-</div>
+    }
 
-<hr>
+});
 
-<h3>
+// ----------------------------
+// Bar Chart
+// ----------------------------
 
-Recent Scans
+new Chart(document.getElementById('severityBarChart'), {
 
-</h3>
+    type: 'bar',
 
-<table class="table table-bordered">
+    data: {
 
-<thead>
+        labels: [
 
-<tr>
+            'Critical',
 
-<th>Target</th>
+            'High',
 
-<th>Status</th>
+            'Medium',
 
-<th>Date</th>
+            'Low'
 
-</tr>
+        ],
 
-</thead>
+        datasets: [{
 
-<tbody>
+            label: 'Number of Vulnerabilities',
 
-<tr>
+            data: [
 
-<td colspan="3">
+                critical,
 
-No scans available.
+                high,
 
-</td>
+                medium,
 
-</tr>
+                low
 
-<tbody>
+            ],
 
-{% if scans %}
+            backgroundColor: [
 
-    {% for scan in scans %}
+                '#dc3545',
 
-    <tr>
+                '#fd7e14',
 
-        <td>{{ scan.target_url }}</td>
+                '#0dcaf0',
 
-        <td>{{ scan.status }}</td>
+                '#198754'
 
-        <td>{{ scan.scan_date.strftime('%d-%m-%Y %H:%M') }}</td>
+            ]
 
-    </tr>
+        }]
 
-    {% endfor %}
+    },
 
-{% else %}
+    options: {
 
-<tr>
+        responsive: true,
 
-    <td colspan="3">
+        scales: {
 
-        No scans available.
+            y: {
 
-    </td>
+                beginAtZero: true
 
-</tr>
+            }
 
-{% endif %}
+        }
 
-</tbody>
-</table>
+    }
 
+});
+
+</script>
 {% endblock %}

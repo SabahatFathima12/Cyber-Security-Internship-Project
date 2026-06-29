@@ -2,112 +2,238 @@
 
 {% block content %}
 
-<h2>Scan History</h2>
+<div class="container-fluid">
 
-<hr>
+    <h2 class="mb-4">
 
-<table class="table table-bordered table-striped">
+        Scan History
 
-    <thead class="table-dark">
+    </h2>
 
-        <tr>
+    <!-- Search & Filter -->
 
-            <th>ID</th>
+    <div class="card shadow mb-4">
 
-            <th>Target URL</th>
+        <div class="card-body">
 
-            <th>Status</th>
+            <form method="GET"
+                  action="{{ url_for('scan.history') }}">
 
-            <th>Date</th>
+                <div class="row">
 
-            <th>Action</th>
+                    <div class="col-md-5">
 
-        </tr>
+                        <label class="form-label">
 
-    </thead>
+                            Search Target URL
 
-    <tbody>
+                        </label>
 
-    {% if scans %}
+                        <input
+                            type="text"
+                            class="form-control"
+                            name="search"
+                            placeholder="google.com"
+                            value="{{ search }}">
 
-        {% for scan in scans %}
+                    </div>
 
-        <tr>
+                    <div class="col-md-3">
 
-            <td>{{ scan.id }}</td>
+                        <label class="form-label">
 
-            <td>{{ scan.target_url }}</td>
+                            Status
 
-            <td>
+                        </label>
 
-                {% if scan.status == "Pending" %}
+                        <select
+                            class="form-select"
+                            name="status">
 
-                    <span class="badge bg-warning">
+                            <option value="">All</option>
 
-                        Pending
+                            <option
+                                value="Completed"
+                                {% if status=="Completed" %}selected{% endif %}>
 
-                    </span>
+                                Completed
 
-                {% elif scan.status == "Completed" %}
+                            </option>
 
-                    <span class="badge bg-success">
+                            <option
+                                value="Pending"
+                                {% if status=="Pending" %}selected{% endif %}>
 
-                        Completed
+                                Pending
 
-                    </span>
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-md-4 d-flex align-items-end">
+
+                        <button
+                            class="btn btn-primary me-2"
+                            type="submit">
+
+                            Search
+
+                        </button>
+
+                        <a
+                            href="{{ url_for('scan.history') }}"
+                            class="btn btn-secondary">
+
+                            Reset
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- Scan Table -->
+
+    <div class="card shadow">
+
+        <div class="card-header bg-dark text-white">
+
+            Recent Scans
+
+        </div>
+
+        <div class="card-body">
+
+            <table class="table table-hover table-bordered">
+
+                <thead class="table-dark">
+
+                    <tr>
+
+                        <th>ID</th>
+
+                        <th>Target URL</th>
+
+                        <th>Status</th>
+
+                        <th>Date</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% if scans %}
+
+                    {% for scan in scans %}
+
+                    <tr>
+
+                        <td>
+
+                            {{ scan.id }}
+
+                        </td>
+
+                        <td>
+
+                            {{ scan.target_url }}
+
+                        </td>
+
+                        <td>
+
+                            {% if scan.status=="Completed" %}
+
+                                <span class="badge bg-success">
+
+                                    Completed
+
+                                </span>
+
+                            {% elif scan.status=="Pending" %}
+
+                                <span class="badge bg-warning text-dark">
+
+                                    Pending
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-secondary">
+
+                                    {{ scan.status }}
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {{ scan.scan_date.strftime('%d-%m-%Y %H:%M') }}
+
+                        </td>
+
+                        <td>
+
+                            <a
+                                href="{{ url_for('scan.scan_result', scan_id=scan.id) }}"
+                                class="btn btn-primary btn-sm">
+
+                                View
+
+                            </a>
+
+                            <a
+                                href="{{ url_for('scan.delete_scan', id=scan.id) }}"
+                                class="btn btn-danger btn-sm">
+
+                                Delete
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
 
                 {% else %}
 
-                    <span class="badge bg-secondary">
+                    <tr>
 
-                        {{ scan.status }}
+                        <td colspan="5" class="text-center">
 
-                    </span>
+                            No Scan History Found.
+
+                        </td>
+
+                    </tr>
 
                 {% endif %}
 
-            </td>
+                </tbody>
 
-            <td>
+            </table>
 
-                {{ scan.scan_date.strftime("%d-%m-%Y %H:%M") }}
+        </div>
 
-            </td>
+    </div>
 
-            <td>
-
-                <a
-
-                href="{{ url_for('scan.delete_scan', id=scan.id) }}"
-
-                class="btn btn-danger btn-sm">
-
-                    Delete
-
-                </a>
-
-            </td>
-
-        </tr>
-
-        {% endfor %}
-
-    {% else %}
-
-        <tr>
-
-            <td colspan="5">
-
-                No Scan History Found.
-
-            </td>
-
-        </tr>
-
-    {% endif %}
-
-    </tbody>
-
-</table>
+</div>
 
 {% endblock %}

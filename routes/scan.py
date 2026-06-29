@@ -1,4 +1,14 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from scanner.report_generator import ReportGenerator
+from flask import (
+    Blueprint,
+    render_template,
+    request,
+    redirect,
+    url_for,
+    flash,
+    send_file,
+    abort
+)
 from flask_login import login_required, current_user
 import validators
 
@@ -201,17 +211,43 @@ def new_scan():
 @login_required
 def history():
 
-    scans = Scan.query.filter_by(
+    search = request.args.get("search", "").strip()
+
+    status = request.args.get("status", "").strip()
+
+    query = Scan.query.filter_by(
         user_id=current_user.id
-    ).order_by(
+    )
+
+    # Search by Target URL
+    if search:
+
+        query = query.filter(
+            Scan.target_url.ilike(f"%{search}%")
+        )
+
+    # Filter by Status
+    if status:
+
+        query = query.filter(
+            Scan.status == status
+        )
+
+    scans = query.order_by(
         Scan.scan_date.desc()
     ).all()
 
     return render_template(
-        "history.html",
-        scans=scans
-    )
 
+        "history.html",
+
+        scans=scans,
+
+        search=search,
+
+        status=status
+
+    )
 
 # ==========================================================
 # Delete Scan
@@ -262,8 +298,33 @@ def scan_result(scan_id):
         scan_id=scan_id
     ).all()
 
+    generator = ReportGenerator()
+
+    pdf_file = generator.generate(    
+        scan_record,
+        vulnerabilities
+    )
+
     return render_template(
-        "scan_result.html",
-        scan=scan_record,
-        vulnerabilities=vulnerabilities
+    "scan_result.html",
+    scan=scan_record,
+    vulnerabilities=vulnerabilities,
+    pdf_file=pdf_file
+)
+
+import os
+from flask import abort
+
+@scan.route("/download_report/<int:scan_id>")
+@login_required
+def download_report(scan_id):
+
+    filename = os.path.join("reports", f"scan_{scan_id}.pdf")
+
+    if not os.path.exists(filename):
+        abort(404, description="PDF report not found. Please open the Scan Results page first to generate it.")
+
+    return send_file(
+        filename,
+        as_attachment=True
     )

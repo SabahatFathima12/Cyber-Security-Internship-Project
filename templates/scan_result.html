@@ -137,6 +137,14 @@ Info
 </table>
 
 <a
+href="{{ url_for('scan.download_report', scan_id=scan.id) }}"
+class="btn btn-success">
+
+Download PDF Report
+
+</a>
+
+<a
 
 href="{{ url_for('dashboard.dashboard_home') }}"
 
