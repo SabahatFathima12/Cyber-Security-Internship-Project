@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<div class="card shadow">
+
+<div class="card-header bg-primary text-white">
+
+<h3>Scan Results</h3>
+
+</div>
+
+<div class="card-body">
+
+<h5>
+
+Target URL
+
+</h5>
+
+<p>
+
+{{ scan.target_url }}
+
+</p>
+
+<hr>
+
+<h5>
+
+Status
+
+</h5>
+
+<p>
+
+{{ scan.status }}
+
+</p>
+
+<hr>
+
+<h5>
+
+Detected Vulnerabilities
+
+</h5>
+
+<table class="table table-bordered">
+
+<thead class="table-dark">
+
+<tr>
+
+<th>Severity</th>
+
+<th>Type</th>
+
+<th>Description</th>
+
+<th>Recommendation</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for vulnerability in vulnerabilities %}
+
+<tr>
+
+<td>
+
+{% if vulnerability.severity=="High" %}
+
+<span class="badge bg-danger">
+
+High
+
+</span>
+
+{% elif vulnerability.severity=="Medium" %}
+
+<span class="badge bg-warning">
+
+Medium
+
+</span>
+
+{% elif vulnerability.severity=="Low" %}
+
+<span class="badge bg-success">
+
+Low
+
+</span>
+
+{% else %}
+
+<span class="badge bg-secondary">
+
+Info
+
+</span>
+
+{% endif %}
+
+</td>
+
+<td>
+
+{{ vulnerability.vulnerability_type }}
+
+</td>
+
+<td>
+
+{{ vulnerability.description }}
+
+</td>
+
+<td>
+
+{{ vulnerability.recommendation }}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+<a
+
+href="{{ url_for('dashboard.dashboard_home') }}"
+
+class="btn btn-primary">
+
+Back to Dashboard
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}
