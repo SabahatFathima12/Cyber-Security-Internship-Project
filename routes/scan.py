@@ -312,19 +312,51 @@ def scan_result(scan_id):
     pdf_file=pdf_file
 )
 
+# ==========================================================
+# Reports
+# ==========================================================
+
+@scan.route("/reports")
+@login_required
+def reports():
+
+    scans = Scan.query.filter_by(
+        user_id=current_user.id,
+        status="Completed"
+    ).order_by(
+        Scan.scan_date.desc()
+    ).all()
+
+    return render_template(
+        "reports.html",
+        scans=scans
+    )
+
 import os
-from flask import abort
+from flask import send_file, abort
 
 @scan.route("/download_report/<int:scan_id>")
 @login_required
 def download_report(scan_id):
 
-    filename = os.path.join("reports", f"scan_{scan_id}.pdf")
+    filename = os.path.join(
+        "reports",
+        f"scan_{scan_id}.pdf"
+    )
 
     if not os.path.exists(filename):
-        abort(404, description="PDF report not found. Please open the Scan Results page first to generate it.")
+
+        abort(
+            404,
+            description="PDF report not found."
+        )
 
     return send_file(
+
         filename,
-        as_attachment=True
+
+        as_attachment=True,
+
+        download_name=f"scan_{scan_id}.pdf"
+
     )

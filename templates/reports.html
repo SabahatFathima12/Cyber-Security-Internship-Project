@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <h2 class="mb-4">
+
+        Reports
+
+    </h2>
+
+    <div class="card shadow">
+
+        <div class="card-header bg-primary text-white">
+
+            Generated Scan Reports
+
+        </div>
+
+        <div class="card-body">
+
+            <table class="table table-hover table-bordered">
+
+                <thead class="table-dark">
+
+                    <tr>
+
+                        <th>Scan ID</th>
+                        <th>Target URL</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Report</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% if scans %}
+
+                    {% for scan in scans %}
+
+                    <tr>
+
+                        <td>{{ scan.id }}</td>
+
+                        <td>{{ scan.target_url }}</td>
+
+                        <td>
+
+                            {% if scan.status=="Completed" %}
+
+                                <span class="badge bg-success">
+
+                                    Completed
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-warning text-dark">
+
+                                    {{ scan.status }}
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {{ scan.scan_date.strftime('%d-%m-%Y %H:%M') }}
+
+                        </td>
+
+                        <td>
+
+                            <a
+
+                            href="{{ url_for('scan.download_report', scan_id=scan.id) }}"
+
+                            class="btn btn-success btn-sm">
+
+                                Download PDF
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <tr>
+
+                        <td colspan="5" class="text-center">
+
+                            No Reports Available
+
+                        </td>
+
+                    </tr>
+
+                {% endif %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
