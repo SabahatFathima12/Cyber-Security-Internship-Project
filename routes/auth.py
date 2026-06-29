@@ -93,7 +93,7 @@ def login():
 
     if current_user.is_authenticated:
 
-        return redirect(url_for("dashboard"))
+        return redirect(url_for("dashboard.dashboard_home"))
 
     if request.method == "POST":
 
@@ -112,7 +112,7 @@ def login():
                 "success"
             )
 
-            return redirect(url_for("dashboard"))
+            return redirect(url_for("dashboard.dashboard_home"))
 
         flash(
             "Invalid Email or Password!",

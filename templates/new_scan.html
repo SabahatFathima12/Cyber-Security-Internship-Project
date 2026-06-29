@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card shadow">
+
+<div class="card-header bg-primary text-white">
+
+<h3>Start New Scan</h3>
+
+</div>
+
+<div class="card-body">
+
+<form method="POST">
+
+<div class="mb-3">
+
+<label class="form-label">
+
+Target URL
+
+</label>
+
+<input
+type="url"
+name="target_url"
+class="form-control"
+placeholder="https://example.com"
+required>
+
+</div>
+
+<button
+type="submit"
+class="btn btn-success">
+
+Start Scan
+
+</button>
+
+</form>
+
+</div>
+
+</div>
+
+{% endblock %}

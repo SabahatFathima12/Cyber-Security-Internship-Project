@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Scan History</h2>
+
+<hr>
+
+<table class="table table-bordered table-striped">
+
+    <thead class="table-dark">
+
+        <tr>
+
+            <th>ID</th>
+
+            <th>Target URL</th>
+
+            <th>Status</th>
+
+            <th>Date</th>
+
+            <th>Action</th>
+
+        </tr>
+
+    </thead>
+
+    <tbody>
+
+    {% if scans %}
+
+        {% for scan in scans %}
+
+        <tr>
+
+            <td>{{ scan.id }}</td>
+
+            <td>{{ scan.target_url }}</td>
+
+            <td>
+
+                {% if scan.status == "Pending" %}
+
+                    <span class="badge bg-warning">
+
+                        Pending
+
+                    </span>
+
+                {% elif scan.status == "Completed" %}
+
+                    <span class="badge bg-success">
+
+                        Completed
+
+                    </span>
+
+                {% else %}
+
+                    <span class="badge bg-secondary">
+
+                        {{ scan.status }}
+
+                    </span>
+
+                {% endif %}
+
+            </td>
+
+            <td>
+
+                {{ scan.scan_date.strftime("%d-%m-%Y %H:%M") }}
+
+            </td>
+
+            <td>
+
+                <a
+
+                href="{{ url_for('scan.delete_scan', id=scan.id) }}"
+
+                class="btn btn-danger btn-sm">
+
+                    Delete
+
+                </a>
+
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+    {% else %}
+
+        <tr>
+
+            <td colspan="5">
+
+                No Scan History Found.
+
+            </td>
+
+        </tr>
+
+    {% endif %}
+
+    </tbody>
+
+</table>
+
+{% endblock %}

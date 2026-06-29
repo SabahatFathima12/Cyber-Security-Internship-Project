@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2 class="mb-4">
+
+Dashboard
+
+</h2>
+
+<div class="row">
+
+<div class="col-md-3">
+
+<div class="card dashboard-card">
+
+<div class="card-body">
+
+<h5>Total Scans</h5>
+
+<h1>{{ total_scans }}</h1>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="col-md-3">
+
+<div class="card dashboard-card">
+
+<div class="card-body">
+
+<h5>High Risk</h5>
+
+<h1>{{ high }}</h1>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="col-md-3">
+
+<div class="card dashboard-card">
+
+<div class="card-body">
+
+<h5>Medium Risk</h5>
+
+<h1>{{ medium }}</h1>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="col-md-3">
+
+<div class="card dashboard-card">
+
+<div class="card-body">
+
+<h5>Low Risk</h5>
+
+<h1>{{ low }}</h1>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<hr>
+
+<h3>
+
+Recent Scans
+
+</h3>
+
+<table class="table table-bordered">
+
+<thead>
+
+<tr>
+
+<th>Target</th>
+
+<th>Status</th>
+
+<th>Date</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td colspan="3">
+
+No scans available.
+
+</td>
+
+</tr>
+
+<tbody>
+
+{% if scans %}
+
+    {% for scan in scans %}
+
+    <tr>
+
+        <td>{{ scan.target_url }}</td>
+
+        <td>{{ scan.status }}</td>
+
+        <td>{{ scan.scan_date.strftime('%d-%m-%Y %H:%M') }}</td>
+
+    </tr>
+
+    {% endfor %}
+
+{% else %}
+
+<tr>
+
+    <td colspan="3">
+
+        No scans available.
+
+    </td>
+
+</tr>
+
+{% endif %}
+
+</tbody>
+</table>
+
+{% endblock %}
